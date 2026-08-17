@@ -55,6 +55,6 @@ The taxonomy JSON schema (`RefineInkQualityAssessment`) defines the structured o
 
 ## Commercial-tool benchmark mechanics
 
-- Keys live in `benchmark/.env` (gitignored): `REFINE_API_KEY`, `REVIEWER3_API_KEY` (+ `REVIEWER3_USER_ID`, `REVIEWER3_MODE` when available).
+- Keys live in `benchmark/.env` (gitignored): `REFINE_API_KEY`, `REVIEWER3_API_KEY` (+ `REVIEWER3_USER_ID`, `REVIEWER3_INTENT` when available — defaults to `author`).
 - Both tools are fed PDFs rendered from the same `extract_text()` the LLMs get (`benchmark/docx_to_pdf.py`, fpdf2) — content-equal comparison; caveat is reflowed text, no original layout.
 - Run with `uv run run_api_tools.py -p refine_ink --skip-existing` (concurrent) or the kill-resilient `uv run refine_batch.py` (submit-then-poll). Score with `score_reviews.py`; rebuild report CSVs with `build_reports.py` (the judge cache does not persist across runs — keys use per-process `hash()`).
