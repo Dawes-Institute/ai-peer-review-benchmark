@@ -21,10 +21,10 @@ _SEVERITY = {1: "critical", 2: "major", 3: "minor", 4: "editorial"}
 
 class Reviewer3Provider(ReviewProvider):
     def __init__(self, name: str = "reviewer3", display_name: str = "Reviewer3",
-                 review_mode: str = "journal"):
+                 review_intent: str = "author"):
         self.name = name
         self.display_name = display_name
-        self.review_mode = review_mode
+        self.review_intent = review_intent
 
     async def review_paper(self, paper_id: int, paper_text: str, prompt: str) -> ReviewOutput:
         key = os.environ["REVIEWER3_API_KEY"]
@@ -48,7 +48,7 @@ class Reviewer3Provider(ReviewProvider):
                         "userId": user_id,
                         "filename": f"paper_{paper_id}.pdf",
                         "title": f"Benchmark Paper {paper_id}",
-                        "reviewMode": self.review_mode,
+                        "reviewIntent": self.review_intent,
                         "sendEmail": "false",
                     },
                 )
@@ -67,7 +67,7 @@ class Reviewer3Provider(ReviewProvider):
             provider_name=self.name,
             issues=issues,
             raw_response=json.dumps(session),
-            model_id=f"reviewer3:{self.review_mode}",
+            model_id=f"reviewer3:{self.review_intent}",
             token_usage={"session_id": session_id, "status": status},
         )
 
@@ -94,7 +94,7 @@ def _comment_to_issue(c: dict) -> IssueFinding:
     sev = c.get("severity")
     return IssueFinding(
         category="reviewer3",
-        subcategory=title or (c.get("reviewerId") or None),
+        subcategory=title or None,
         description=description or "(no comment)",
         quote=c.get("citedText") or "",
         location=None,
@@ -103,5 +103,5 @@ def _comment_to_issue(c: dict) -> IssueFinding:
 
 
 def make_reviewer3_providers() -> list[Reviewer3Provider]:
-    mode = os.environ.get("REVIEWER3_MODE", "journal")
-    return [Reviewer3Provider(review_mode=mode)]
+    intent = os.environ.get("REVIEWER3_INTENT", "author")
+    return [Reviewer3Provider(review_intent=intent)]
